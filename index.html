@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube Thumbnail Downloader — ERA TECH TOOLS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#d9d9d9;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;padding:16px}
+.wrap{max-width:640px;margin:0 auto}
+.back{display:inline-block;color:#c0c0c0;text-decoration:none;font-size:14px;margin-bottom:12px}
+h1{font-size:22px;color:#f0f0f0;margin-bottom:4px}
+.sub{color:#8a8a8a;font-size:13px;margin-bottom:16px}
+.card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:16px;margin-bottom:14px;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+input{width:100%;background:#1a1a1a;border:1px solid #333;border-radius:10px;color:#eee;padding:12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#c0c0c0;box-shadow:0 0 0 3px rgba(192,192,192,.15)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1 1 30%;background:#c0c0c0;color:#000;border:none;border-radius:10px;font-weight:700;font-size:14px;min-height:44px;padding:10px 8px;cursor:pointer;transition:transform .1s;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:#222;color:#d9d9d9;border:1px solid #3a3a3a}
+.err{color:#ff8a8a;font-size:14px;margin-top:10px}
+.mut{color:#8a8a8a;font-size:13px}
+.thumb{background:#1a1a1a;border:1px solid #2a2a2a;border-radius:10px;padding:12px;margin-bottom:10px;animation:fadeUp .3s ease both}
+.thumb img{width:100%;border-radius:8px;border:1px solid #2a2a2a;display:block}
+.thumb h3{font-size:14px;color:#f0f0f0;margin:10px 0 2px}
+footer{text-align:center;margin-top:22px;padding-bottom:10px}
+.brand{color:#8a8a8a;font-size:12px;line-height:1.7;margin-bottom:12px}
+.ch-btn{display:inline-flex;align-items:center;justify-content:center;background:#c0c0c0;color:#000;font-weight:700;padding:13px 22px;border-radius:10px;min-height:48px;text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Back to Tools</a>
+<h1>YouTube Thumbnail Downloader</h1>
+<div class="sub">Paste any YouTube video link and download its thumbnail in every size.</div>
+<div class="card">
+<input id="url" type="text" placeholder="Paste YouTube link or video ID">
+<div class="btnrow"><button class="btn" id="go">Get Thumbnails</button></div>
+<div class="err" id="err"></div>
+<div id="res" style="margin-top:12px"></div>
+</div>
+<div class="card"><p class="mut">Works with normal videos, Shorts, live streams and youtu.be links. The largest size (1280×720) exists only if the uploader provided an HD thumbnail — if it is missing, that card hides itself.</p></div>
+<footer>
+<div class="brand">DEVELOPER : PROFESSOR | PARI<br>TEAM : ERA | FAMILY</div>
+<a class="ch-btn" href="https://whatsapp.com/channel/0029VbBGjOwHLHQS9vUIIl27" target="_blank" rel="noopener">★ Join WhatsApp Channel</a>
+</footer>
+</div>
+<script>
+var $=function(id){return document.getElementById(id);};
+function ytId(s){
+s=String(s||'').trim();
+if(/^[A-Za-z0-9_-]{11}$/.test(s))return s;
+var m=s.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+return m?m[1]:null;
+}
+async function dl(url,name,btn){
+btn.disabled=true;var old=btn.textContent;btn.textContent='Downloading...';
+try{
+var r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
+var b=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+btn.textContent='Saved ✓';
+}catch(e){window.open(url,'_blank');btn.textContent='Opened — long-press to save';}
+setTimeout(function(){btn.disabled=false;btn.textContent=old;},2500);
+}
+var SIZES=[['maxresdefault','Maximum 1280×720'],['sddefault','Standard 640×480'],['hqdefault','High 480×360'],['mqdefault','Medium 320×180'],['default','Small 120×90']];
+$('go').addEventListener('click',function(){
+var id=ytId($('url').value);
+if(!id){$('err').textContent='Could not find a video ID in that link. Paste a full YouTube link.';$('res').innerHTML='';return;}
+$('err').textContent='';
+$('res').innerHTML=SIZES.map(function(s){
+var u='https://img.youtube.com/vi/'+id+'/'+s[0]+'.jpg';
+return '<div class="thumb"><img src="'+u+'" alt="" onerror="this.parentNode.style.display=\'none\'"><h3>'+s[1]+'</h3><div class="btnrow"><button class="btn" data-u="'+u+'" data-n="thumbnail-'+id+'-'+s[0]+'.jpg">Download</button><a class="btn dark" target="_blank" rel="noopener" href="'+u+'">Open Full</a></div></div>';
+}).join('');
+document.querySelectorAll('#res button[data-u]').forEach(function(b){b.addEventListener('click',function(){dl(b.getAttribute('data-u'),b.getAttribute('data-n'),b);});});
+});
+$('url').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click();});
+</script>
+</body>
+</html>
